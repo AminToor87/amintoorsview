@@ -1,0 +1,45 @@
+<resources>
+    <string name="polling_stopped">Polling stopped</string>
+    <string name="breathing_unavailable">— /min</string>
+    <string name="breathing_waiting">Need a steady 20+ sec stream</string>
+    <string name="heart_unavailable">— bpm</string>
+    <string name="heart_waiting">Needs stable high-rate samples</string>
+    <string name="fetch_error">Check Wi-Fi and endpoint · %1$s</string>
+    <string name="device_timestamp">Device timestamp · %1$s</string>
+    <string name="presence_calibrate">CALIBRATE</string>
+    <string name="presence_calibrating">CALIBRATING</string>
+    <string name="presence_setting">SETTING</string>
+    <string name="presence_unknown">UNKNOWN</string>
+    <string name="presence_low_data">LOW DATA</string>
+    <string name="presence_no_change">NO CHANGE</string>
+    <string name="presence_possible">POSSIBLE</string>
+    <string name="presence_clear_area">Clear the area, then calibrate</string>
+    <string name="presence_connect_endpoint">Connect to the CSI endpoint</string>
+    <string name="presence_connect_frames">Connect and wait for CSI frames first</string>
+    <string name="presence_signal_differs">CSI differs from empty-room baseline</string>
+    <string name="presence_no_strong_change">No strong change from the baseline</string>
+    <string name="movement_relative_range">Relative activity · 0–100</string>
+    <string name="movement_relative_uncalibrated">Relative change · uncalibrated</string>
+    <string name="movement_relative_smoothed">Relative change · smoothed</string>
+    <string name="movement_no_frames">No live frames</string>
+    <string name="movement_waiting_fresh">Waiting for fresh frames</string>
+    <string name="calibration_button_default">Calibrate empty room · 15 sec</string>
+    <string name="calibration_button_running">Calibrating · keep area empty</string>
+    <string name="calibration_button_recalibrate">Recalibrate empty room</string>
+    <string name="calibration_button_retry">Retry empty-room calibration</string>
+    <string name="calibration_instruction">Leave the sensing area empty for 15 sec</string>
+    <plurals name="calibration_progress">
+        <item quantity="one">Leave area empty · %1$d/15 sec · %2$d frame</item>
+        <item quantity="other">Leave area empty · %1$d/15 sec · %2$d frames</item>
+    </plurals>
+    <string name="calibration_shape_error">CSI shape changed; reconnect and retry calibration</string>
+    <plurals name="calibration_saved">
+        <item quantity="one">Empty-room baseline saved · %1$d frame</item>
+        <item quantity="other">Empty-room baseline saved · %1$d frames</item>
+    </plurals>
+    <string name="calibration_need_frames">Need 20 valid frames; check endpoint and retry</string>
+    <string name="presence_layout_changed">Amplitude layout changed; recalibrate</string>
+    <string name="presence_need_values">Need at least 3 valid CSI values</string>
+    <string name="presence_stale_data">Device data is stale; check Wi-Fi</string>
+    <string name="device_no_response">NO RESPONSE · %1$s</string>
+</resources>

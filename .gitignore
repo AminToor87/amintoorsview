@@ -1,0 +1,9 @@
+# Release binaries are attached to GitHub Releases, not stored in Git history.
+/release-assets/*.apk
+/release-assets/*.idsig
+
+# Android build outputs and machine-local SDK configuration.
+/android-app/.gradle/
+/android-app/local.properties
+/android-app/build/
+/android-app/app/build/

@@ -6,18 +6,19 @@
 XIAO ESP32-S3 (Wi-Fi CSI capture / HTTP endpoint)
           │ local Wi-Fi
           ▼
-AminToorView Android app (signal processing on the phone)
+AminToorView Android app (polling, calibration, heuristics and display on phone)
 ```
 
-The project request was to keep processing on the Android phone so that a laptop, Raspberry Pi, or runtime cloud backend would not be needed. The shared project describes a custom ESP32 HTTP endpoint and an Android client, rather than the usual RuView node-to-server UDP architecture.
+Signal processing remains on the phone; there is no laptop, Raspberry Pi, or runtime cloud backend. This is a custom direct-to-phone HTTP integration, not the usual RuView node-to-server UDP architecture.
 
 ## Device connection contract
 
-- Default device address: `http://192.168.4.1`
+- Default address: `http://192.168.4.1`
 - Endpoint: `GET /api/csi/latest`
-- Example fields previously documented: `amplitudes` (array), `rssi` (dBm), `sample_rate` (samples/second), and `timestamp` (ISO-8601 string)
+- Expected JSON fields: `amplitudes` (numeric array, required), `rssi` (dBm, optional), `sample_rate` (samples/second, optional), and `timestamp` (string, optional).
+- The app accepts the data at the response root or within a top-level `data` object.
 
-Example from the project discussion (illustrative only; not captured from a live board):
+Illustrative example only; this was not captured from a live board:
 
 ```json
 {
@@ -28,26 +29,28 @@ Example from the project discussion (illustrative only; not captured from a live
 }
 ```
 
-The firmware binaries were not accompanied by an API schema, firmware source, or a recorded live response. Treat the example as a proposed/documented contract, not independent runtime validation.
+The supplied firmware artifacts contain no API schema, source, or recorded live response. The app parses the documented shape, but the contract and ordering/meaning of amplitude entries have not been confirmed on hardware.
 
-## Processing described in the project
+## Phone-side processing
 
-The AminToorView Android app was described as processing the incoming signal locally to display or estimate:
+The operator first connects to the local endpoint and captures an empty-room baseline: 15 seconds, with at least 20 valid amplitude frames. `CsiPresenceEstimator` computes a per-index median and robust deviation scale (MAD), then sets an anomaly threshold from the calibration frames. Baseline data is kept in memory and reset on reconnect or app restart.
 
-- Presence detection
-- Movement score
-- CSI signal quality
-- RSSI
-- Signal trace
-- Experimental breathing estimate
-- Experimental heart-rate estimate
+- **Presence proxy:** a frame whose average normalized deviation exceeds the baseline threshold contributes evidence. The UI reports `POSSIBLE` after three consecutive high frames and clears after ten consecutive low frames. This means “the amplitude pattern changed from the calibrated baseline,” not confirmed human presence. It cannot prove the room is empty; stationary people may be missed and non-human or environmental changes can trigger it.
+- **Movement score:** consecutive-frame amplitude changes are normalized by the baseline noise scale when calibrated, smoothed across recent observations, and displayed as a relative 0–100 index. It is not speed, distance, or a calibrated magnitude. Before calibration it is explicitly uncalibrated.
+- **Data quality / stale state:** the app shows low-data or unknown states for insufficient valid values, changed amplitude-array length, or repeated request failures. After three consecutive failed requests it suppresses movement and presence output until fresh frames return.
+- **CSI quality proxy:** based on valid amplitude count and the reported sample rate; not SNR.
+- **RSSI:** displayed when provided but not used as evidence of presence.
+- **Signal trace:** rolling mean amplitude per received HTTP response.
+- **Experimental breathing / heart-rate estimates:** conservative frequency scans over the phone's frame-mean history. These remain experimental and are not medical measurements.
 
-The app source and APK were not available in the shared artifact list, so these functions could not be independently reviewed here. The shared project states that full RuView DensePose/pose processing is not embedded in the mobile app. Vital-sign estimates are experimental and must not be presented as medical measurements.
+Espressif's [ESP-CSI overview](https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/solution-introduction/esp-csi/esp-csi-solution.html) describes richer channel information, and its [ESP-CSI repository](https://github.com/espressif/esp-csi) includes a dedicated motion/presence demo with on-site training. The app's described endpoint exposes only numeric amplitudes plus optional metadata, without confirmed phase, packet identity, or stable sampling semantics. This lightweight detector cannot reproduce or claim the accuracy of a validated human-sensing pipeline.
 
-## Network defaults
+## Network defaults and safety
 
-The project notes identify the device access point as `AminToorView-ESP32`, with default passphrase `amintoorsview`. The passphrase is part of the public firmware behavior for this build. A public release should clearly identify it as a default and restrict use to a controlled test environment until firmware with a unique/changeable passphrase is available.
+The project notes identify the device access point as `AminToorView-ESP32`, with the firmware's public default passphrase embedded in the existing image. Use only in a controlled test setting; do not treat it as secure. The app must be used on the ESP32's Wi-Fi network and does not configure or join it itself.
+
+The app requests only Android's `INTERNET` permission for its configured HTTP request. It has no account, telemetry, advertising, network-state, location, microphone, camera, or cloud-upload path.
 
 ## Relationship to RuView
 
-This is described as custom AminToorView phone-processing firmware, not official RuView UDP firmware. Compatibility with RuView's regular backend, data ingestion, or full DensePose pipeline is not established by the supplied artifacts.
+This is custom AminToorView phone-processing firmware/app integration, not official RuView UDP firmware. Compatibility with RuView's regular backend, data ingestion, or full DensePose pipeline is not established by the supplied artifacts.

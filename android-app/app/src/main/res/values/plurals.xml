@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="quality_completeness">
+        <item quantity="one">%1$d tone · completeness</item>
+        <item quantity="other">%1$d tones · completeness</item>
+    </plurals>
+    <plurals name="local_read_frames">
+        <item quantity="one">Local read · %1$d frame</item>
+        <item quantity="other">Local read · %1$d frames</item>
+    </plurals>
+</resources>
